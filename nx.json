@@ -8,7 +8,8 @@
         "^default",
         "{workspaceRoot}/meta/packages.ts",
         "{workspaceRoot}/tsdown.config.ts",
-        { "dependentTasksOutputFiles": "**/index.json" }
+        { "dependentTasksOutputFiles": "**/index.json" },
+        { "runtime": "node --version" }
       ],
       "outputs": ["{projectRoot}/dist/**"],
       "cache": true

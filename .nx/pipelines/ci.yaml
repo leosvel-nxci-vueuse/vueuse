@@ -2,20 +2,91 @@
 triggers:
   pull-requests:
     event: PR
-    branches: ['main']
+    branches: [main, next]
   pushes:
     event: PUSH
-    branches: ['main']
+    branches: [main, next]
+
+launch-templates:
+  node-lts:
+    resource-class: docker_linux_amd64/large
+    image: ubuntu22.04-node24.14-v1
+    init-steps:
+      - &checkout
+          name: Checkout
+          uses: nrwl/nx-cloud-workflows/v6/workflow-steps/checkout/main.yaml
+      - &restore-node-modules
+          name: Restore node_modules cache
+          uses: nrwl/nx-cloud-workflows/v6/workflow-steps/cache/main.yaml
+          inputs:
+            key: pnpm-lock.yaml|patches/**
+            paths: node_modules
+            base-branch: main
+      - name: Install Node
+        uses: nrwl/nx-cloud-workflows/v6/workflow-steps/install-node/main.yaml
+        inputs:
+          node_version: lts/*
+      - &install-node-modules
+          name: Install dependencies
+          uses: nrwl/nx-cloud-workflows/v6/workflow-steps/install-node-modules/main.yaml
+  node-22:
+    resource-class: docker_linux_amd64/large
+    image: ubuntu22.04-node24.14-v1
+    init-steps:
+      - *checkout
+      - *restore-node-modules
+      - name: Install Node
+        uses: nrwl/nx-cloud-workflows/v6/workflow-steps/install-node/main.yaml
+        inputs:
+          node_version: '22'
+      - *install-node-modules
 
 workflows:
-  main:
-    runs-on: linux-large-js
-    # Tasks run on this one machine, which fits most workspaces.
-    # For a large workspace, uncomment workers to add 3 more machines like this one.
-    # They start with every run: large runs can finish sooner, and runs usually use more credits.
-    # https://nx.dev/docs/reference/nx-cloud/ci-config#jobsjobworkers
-    # workers: 3
+  lint:
+    runs-on: node-lts
+    workers: false
     steps:
-      - name: Run affected tasks
-        script: |
-          pnpm exec nx affected -t lint test build
+      - name: Lint
+        script: pnpm run lint
+
+  test-node-lts:
+    runs-on: node-lts
+    workers: false
+    steps:
+      - &install-browsers
+          name: Install Playwright browsers
+          script: pnpm exec playwright install --with-deps
+      - &update
+          name: Update generated files
+          script: pnpm run update
+      - &build
+          name: Build
+          script: pnpm exec nx run-many -t build
+      - &typecheck
+          name: Typecheck
+          script: pnpm run typecheck
+      - &test-cov
+          name: All tests with coverage
+          script: pnpm run test:cov
+      - &test-other-browser
+          name: Other browser tests
+          script: pnpm run test:other-browser
+      - &test-exports
+          name: Exports tests
+          script: pnpm run test:exports
+      - name: Build types
+        script: pnpm run build:types
+      - name: Playground smoke test
+        script: cd playgrounds && bash ./build.sh
+
+  test-node-22:
+    runs-on: node-22
+    workers: false
+    steps:
+      - *install-browsers
+      - *update
+      - *build
+      - *typecheck
+      - *test-cov
+      - *test-other-browser
+      - *test-exports
