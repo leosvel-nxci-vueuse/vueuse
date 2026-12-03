@@ -1,18 +1,29 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "targetDefaults": {
-    "build": {
-      "dependsOn": ["@vueuse/metadata:update"],
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/meta/packages.ts",
-        "{workspaceRoot}/tsdown.config.ts",
-        { "dependentTasksOutputFiles": "**/index.json" }
-      ],
-      "outputs": ["{projectRoot}/dist/**"],
-      "cache": true
-    },
+    "build": [
+      {
+        "dependsOn": ["@vueuse/metadata:update"],
+        "inputs": [
+          "default",
+          "^default",
+          "{workspaceRoot}/meta/packages.ts",
+          "{workspaceRoot}/pnpm-lock.yaml",
+          "{workspaceRoot}/tsdown.config.ts",
+          { "dependentTasksOutputFiles": "**/index.json" },
+          { "runtime": "node --version" }
+        ],
+        "outputs": [
+          "{projectRoot}/dist",
+          "{projectRoot}/node_modules/.cache/tsdown-stale-guard/hash.yaml"
+        ],
+        "cache": true
+      },
+      {
+        "filter": { "projects": ["@vueuse/core"] },
+        "inputs": ["...", { "projects": ["@vueuse/math"], "input": "default" }]
+      }
+    ],
     "update": [
       {
         "filter": { "projects": ["@vueuse/metadata"] },
@@ -20,5 +31,7 @@
       }
     ]
   },
-  "analytics": false
+  "analytics": false,
+  "nxCloudId": "6b116371bf987e8c40323b88",
+  "nxCloudUrl": "https://staging.nx.app"
 }

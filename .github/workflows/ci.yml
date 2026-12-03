@@ -1,17 +1,8 @@
 name: CI
 
+# Nx Cloud runs these checks from .nx/pipelines/ci.yaml
 on:
-  push:
-    branches:
-      - main
-      - next
-
-  pull_request:
-    branches:
-      - main
-      - next
-
-  merge_group: {}
+  workflow_dispatch:
 
 permissions:
   id-token: write
