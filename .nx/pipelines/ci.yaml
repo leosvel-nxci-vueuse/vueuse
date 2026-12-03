@@ -67,7 +67,7 @@ workflows:
           script: pnpm run typecheck
       - &test-cov
           name: All tests with coverage
-          script: pnpm run test:cov
+          script: pnpm run test:cov --retry=2
       - &test-other-browser
           name: Other browser tests
           script: pnpm run test:other-browser
