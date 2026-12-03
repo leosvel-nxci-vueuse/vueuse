@@ -92,6 +92,7 @@
     "markdown-table": "catalog:docs",
     "md5": "catalog:docs",
     "msw": "catalog:test",
+    "nx": "catalog:dev",
     "ofetch": "catalog:dev",
     "playwright": "catalog:test",
     "pnpm": "catalog:dev",

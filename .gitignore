@@ -31,3 +31,9 @@ coverage
 packages/**/__screenshots__
 .vitest-attachments
 .vitest
+
+
+
+.nx/cache
+.nx/workspace-data
+.nx/migrate-runs

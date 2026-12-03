@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "targetDefaults": {
+    "build": {
+      "dependsOn": ["@vueuse/metadata:update"],
+      "inputs": [
+        "default",
+        "^default",
+        "{workspaceRoot}/meta/packages.ts",
+        "{workspaceRoot}/tsdown.config.ts",
+        { "dependentTasksOutputFiles": "**/index.json" }
+      ],
+      "outputs": ["{projectRoot}/dist/**"],
+      "cache": true
+    },
+    "update": [
+      {
+        "filter": { "projects": ["@vueuse/metadata"] },
+        "outputs": ["{projectRoot}/index.json"]
+      }
+    ]
+  },
+  "analytics": false
+}
