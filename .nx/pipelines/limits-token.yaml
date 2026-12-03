@@ -1,0 +1,27 @@
+name: limits-token
+on:
+  pull-requests:
+    event: PR
+    branches: [main]
+jobs:
+  token:
+    runs-on: linux-small-js
+    workers: false
+    steps:
+      - name: OIDC variables
+        run: env | cut -d= -f1 | grep -i -E 'ID_TOKEN|OIDC' || echo none
+      - name: GitHub API with the default token
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          api() {
+            code=$(curl -s -o /tmp/out.json -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$REPO/$2" -d "$3")
+            echo "$1: $code $(grep -o '"message": *"[^"]*"' /tmp/out.json | head -1)"
+          }
+          api 'Comment on a PR' issues/1/comments '{"body":"Nx Cloud CI limits test"}'
+          api 'Label a PR' issues/1/labels '{"labels":["limits-test"]}'
+          api 'Open a PR' pulls '{"title":"Limits test","head":"nx-ci-limits","base":"main"}'
+          api 'Create a draft release' releases '{"tag_name":"limits-test","name":"Limits test","draft":true}'
+      - name: Wait for a newer push to cancel this run
+        run: sleep 300

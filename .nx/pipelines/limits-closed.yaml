@@ -1,0 +1,12 @@
+name: limits-closed
+on:
+  closed-pull-requests:
+    event: PR
+    branches: [main]
+    types: [closed]
+jobs:
+  noop:
+    runs-on: linux-small-js
+    workers: false
+    steps:
+      - run: echo ok

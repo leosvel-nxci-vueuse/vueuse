@@ -1,0 +1,14 @@
+name: limits-concurrency
+on:
+  pull-requests:
+    event: PR
+    branches: [main]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  noop:
+    runs-on: linux-small-js
+    workers: false
+    steps:
+      - run: echo ok
