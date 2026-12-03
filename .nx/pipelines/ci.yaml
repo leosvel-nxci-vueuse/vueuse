@@ -6,6 +6,9 @@ triggers:
   pushes:
     event: PUSH
     branches: [main, next]
+  merge-queue:
+    event: MERGE_GROUP
+    branches: [main, next]
 
 launch-templates:
   node-lts:
